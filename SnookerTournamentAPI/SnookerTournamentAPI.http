@@ -1,6 +1,64 @@
 @SnookerTournamentAPI_HostAddress = http://localhost:5233
 
-GET {{SnookerTournamentAPI_HostAddress}}/weatherforecast/
+GET {{SnookerTournamentAPI_HostAddress}}/api/players/
 Accept: application/json
+
+###
+
+GET {{SnookerTournamentAPI_HostAddress}}/api/players/1/
+Accept: application/json
+
+###
+
+POST {{SnookerTournamentAPI_HostAddress}}/api/players/
+Content-Type: application/json
+
+{
+  "firstname": "Lina",
+  "lastname": "Samuelsson",
+  "email": "lina@example.com"
+}
+
+###
+
+GET {{SnookerTournamentAPI_HostAddress}}/api/tournaments/
+Accept: application/json
+
+###
+
+GET {{SnookerTournamentAPI_HostAddress}}/api/tournaments/1/
+Accept: application/json
+
+###
+
+POST {{SnookerTournamentAPI_HostAddress}}/api/tournaments/1/registrations/
+Content-Type: application/json
+
+  1
+
+###
+
+# Dubbelanmälan: ska ge 409 (KRAV-04), ger i dag 200 (bugg 14)
+POST {{SnookerTournamentAPI_HostAddress}}/api/tournaments/1/registrations/
+Content-Type: application/json
+
+  1
+
+###
+
+# Test om guard clause fungerar
+POST {{SnookerTournamentAPI_HostAddress}}/api/tournaments/1/registrations/
+Content-Type: application/json
+
+ 999
+
+###
+
+GET {{SnookerTournamentAPI_HostAddress}}/api/tournaments/1/players/
+Accept: application/json
+
+###
+
+POST {{SnookerTournamentAPI_HostAddress}}/api/tournaments/1/draw/
 
 ###
