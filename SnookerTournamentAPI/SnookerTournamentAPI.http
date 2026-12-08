@@ -21,6 +21,58 @@ Content-Type: application/json
 
 ###
 
+# Test: Skickar in en redan befintlig e-post.
+POST {{SnookerTournamentAPI_HostAddress}}/api/players/
+Content-Type: application/json
+
+{
+  "firstname": "Lina",
+  "lastname": "Samuelsson",
+  "email": "lina@example.com"
+}
+
+###
+
+# Test: skickar in epost med mellanslag runt.
+POST {{SnookerTournamentAPI_HostAddress}}/api/players/
+Content-Type: application/json
+
+{
+  "firstname": "Lina",
+  "lastname": "Samuelsson",
+  "email": " lina@example.com "
+}
+
+###
+
+# Testar overposting. Skickar in ett id som redan finns.
+# Fel felkod: Borde vara 400 inte 500 Internal Server Error eftersom det är klienten som skickar fel.
+POST {{SnookerTournamentAPI_HostAddress}}/api/players/
+Content-Type: application/json
+
+{
+  "id": "1",
+  "firstname": "Lina",
+  "lastname": "Samuelsson",
+  "email": "linasamuelsson@example.com"
+}
+
+###
+
+# Testar overposting. Skickar in ett id även om detta sätts av databasen.
+# Fel felkod: Borde vara 400 inte 500 Internal Server Error eftersom det är klienten som skickar fel.
+POST {{SnookerTournamentAPI_HostAddress}}/api/players/
+Content-Type: application/json
+
+{
+  "id": "500",
+  "firstname": "Lina",
+  "lastname": "Samuelsson",
+  "email": "linasamuelsson@example.com"
+}
+
+###
+
 GET {{SnookerTournamentAPI_HostAddress}}/api/tournaments/
 Accept: application/json
 
@@ -59,6 +111,21 @@ Accept: application/json
 
 ###
 
+# Testar att hämta deltagare från en turnering som inte finns (999). 
+# Förväntat resultat: returnerar en tom lista. 200 OK
+# Saknar kontroll för om turneringen finns eller inte.
+GET {{SnookerTournamentAPI_HostAddress}}/api/tournaments/999/players/
+Accept: application/json
+
+###
+
 POST {{SnookerTournamentAPI_HostAddress}}/api/tournaments/1/draw/
+
+###
+
+# Testar att lotta en turnering som inte finns.
+# Förväntat resultat: 500 Internal Server Error. 
+# Metoden CreateDraw() finns inte (kraschar på sista raden).
+POST {{SnookerTournamentAPI_HostAddress}}/api/tournaments/999/draw/
 
 ###
