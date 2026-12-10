@@ -19,17 +19,6 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
 
             services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(ConnectionString));
-
-            var serviceProvider = services.BuildServiceProvider();
-
-            using var scope = serviceProvider.CreateScope();
-
-
-            var context =
-            scope.ServiceProvider
-            .GetRequiredService<ApplicationDbContext>();
-
-            context.Database.EnsureCreated();
         });
     }
 }
