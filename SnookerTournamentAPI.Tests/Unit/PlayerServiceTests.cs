@@ -31,7 +31,7 @@ namespace SnookerTournamentAPI.Tests.Unit
             var playerTwo = new Player { FirstName = "Hasse", LastName = "Hson", Email = "hasse@example.com" };
 
             //Listan är mockens svar och mitt facit.
-            var playerList = new List<Player> {playerOne, playerTwo };
+            var playerList = new List<Player> { playerOne, playerTwo };
 
             //2. Mock av repositoryt skapas
             var playerRepositoryMock = new Mock<IPlayerRepository>();
@@ -51,6 +51,48 @@ namespace SnookerTournamentAPI.Tests.Unit
 
             //Assert
             Assert.Equal(playerList, result);
+        }
+
+        [Fact]
+        public async Task GetByIdAsync_MockPlayerId_ReturnsPlayer()
+        {
+            //Arrange
+            var player = new Player { Id = 1, FirstName = "Frasse", LastName = "Fson", Email = "frasse@example.com" };
+
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            playerRepositoryMock
+            .Setup(p => p.GetByIdAsync(1))
+            .ReturnsAsync(player);
+
+            var service = new PlayerService(playerRepositoryMock.Object);
+
+            //Act
+            var result = await service.GetByIdAsync(1);
+
+            //Assert
+            Assert.Equal(player, result);
+        }
+
+        [Fact]
+        public async Task GetByIdAsync_MockWithoutExistingId_ReturnsNull()
+        {
+            //Arrange
+            Player? nonExistingPlayer = null;
+
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            playerRepositoryMock
+            .Setup(p => p.GetByIdAsync(2))
+            .ReturnsAsync(nonExistingPlayer);
+
+            var service = new PlayerService(playerRepositoryMock.Object);
+
+            //Act
+            var result = await service.GetByIdAsync(2);
+
+            //Assert
+            Assert.Null(result);
         }
     }
 }
