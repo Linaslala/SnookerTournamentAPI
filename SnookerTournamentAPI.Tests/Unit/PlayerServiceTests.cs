@@ -1,4 +1,5 @@
 ﻿using Moq;
+using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 using SnookerTournamentAPI.Services;
 
@@ -19,6 +20,37 @@ namespace SnookerTournamentAPI.Tests.Unit
 
             //Assert
             Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_MockTwoPlayers_ReturnsList()
+        {
+            //Arrange
+            //1. Variabler för att ställa in Mocken
+            var playerOne = new Player { FirstName = "Janne", LastName = "Json", Email = "janne@example.com" };
+            var playerTwo = new Player { FirstName = "Hasse", LastName = "Hson", Email = "hasse@example.com" };
+
+            //Listan är mockens svar och mitt facit.
+            var playerList = new List<Player> {playerOne, playerTwo };
+
+            //2. Mock av repositoryt skapas
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            //Mocken ställs in med variabler (Är en fake-IPlayerRepository).
+            //När någon anropar GetAllAsync() på repositoryt svarar den servicen med listan.
+            playerRepositoryMock
+                .Setup(p => p.GetAllAsync())
+                .ReturnsAsync(playerList);
+
+            //3. Servicen (den riktiga) får mocken via playerRepositoryMock.Object
+            //Servicen anropas och frågar mocken.
+            var service = new PlayerService(playerRepositoryMock.Object);
+
+            //Act
+            var result = await service.GetAllAsync();
+
+            //Assert
+            Assert.Equal(playerList, result);
         }
     }
 }
