@@ -14,10 +14,10 @@ namespace SnookerTournamentAPI.Tests.Unit
     {
         [Fact]
         public async Task RegisterPlayerAsync_MockNewPlayer_ReturnsSuccess()
-        {   
+        {
             //Arrange
             var tournament = new Tournament { Id = 1, Name = "World Cup" };
-            var player = new Player {Id = 1, FirstName = "Janne", LastName = "Json", Email = "janne@example.com" };
+            var player = new Player { Id = 1, FirstName = "Janne", LastName = "Json", Email = "janne@example.com" };
 
             var tournamentRepositoryMock = new Mock<ITournamentRepository>();
             var playerRepositoryMock = new Mock<IPlayerRepository>();
@@ -75,7 +75,7 @@ namespace SnookerTournamentAPI.Tests.Unit
         {
             //Arrange
             Tournament? nonExistingTournament = null;
-            
+
             var tournamentRepositoryMock = new Mock<ITournamentRepository>();
             var playerRepositoryMock = new Mock<IPlayerRepository>();
 
@@ -99,6 +99,36 @@ namespace SnookerTournamentAPI.Tests.Unit
                 Times.Never);
         }
 
+
+        [Fact]
+        public async Task GetPlayersAsync_MockTwoPlayers_ReturnsList()
+        {
+            //Arrange
+            //1. Variabler för att ställa in Mocken
+            var playerOne = new Player { FirstName = "Janne", LastName = "Json", Email = "janne@example.com" };
+            var playerTwo = new Player { FirstName = "Hasse", LastName = "Hson", Email = "hasse@example.com" };
+
+            //Listan är mockens svar och mitt facit.
+            var playerList = new List<Player> { playerOne, playerTwo };
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            //När någon anropar GetPlayersAsync() på repositoryt svarar den servicen med listan.
+            tournamentRepositoryMock
+                .Setup(t => t.GetPlayersAsync(1))
+                .ReturnsAsync(playerList);
+
+            //3. Servicen (den riktiga) får mocken.
+            //Servicen anropas och frågar mocken.
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+
+            //Act
+            var result = await service.GetPlayersAsync(1);
+
+            //Assert
+            Assert.Equal(playerList, result);
+        }
 
     }
 }
