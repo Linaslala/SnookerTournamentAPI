@@ -184,5 +184,28 @@ namespace SnookerTournamentAPI.Tests.Unit
             Assert.NotNull(result);
             Assert.Equal("trimming@example.com", result.Email);
         }
+
+        //Skapa Email med Stor bokstav - trimma - spara med liten bokstav
+        [Fact]
+        public async Task CreateAsync_ConvertEmailToLower_ReturnsEmailToLower()
+        {
+            //Arrange
+            var existingPlayer = new Player { FirstName = "Penny", LastName = "Penna", Email = "Penna@Example.com" };
+
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            playerRepositoryMock
+            .Setup(p => p.EmailExistsAsync("penna@example.com"))
+            .ReturnsAsync(false);
+
+            var service = new PlayerService(playerRepositoryMock.Object);
+
+            //Act
+            var result = await service.CreateAsync(existingPlayer);
+
+            //Assert
+            Assert.NotNull(result);
+            Assert.Equal("penna@example.com", result.Email);
+        }
     }
 }
