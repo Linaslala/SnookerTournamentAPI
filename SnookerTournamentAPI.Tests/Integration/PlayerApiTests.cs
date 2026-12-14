@@ -5,7 +5,7 @@ using System.Net.Http.Json;
 namespace SnookerTournamentAPI.Tests.Integration
 {
     [Collection("Integration")]
-    public class PlayerApiTests 
+    public class PlayerApiTests
     {
         private readonly HttpClient _client;
 
@@ -62,6 +62,29 @@ namespace SnookerTournamentAPI.Tests.Integration
 
             //Assert
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task Create_ExistingPlayer_ReturnsConflict()
+        {
+            //Arrange
+            var player = new Player
+            {
+                FirstName = "Loffe",
+                LastName = "Larsson",
+                Email = "loffe@example.com"
+            };
+            var response = await _client.PostAsJsonAsync("/api/players", player);
+            var createdPlayer = await response.Content.ReadFromJsonAsync<Player?>();
+            Assert.NotNull(createdPlayer); //Guard Assertion (kontrollerar att det finns något att fortsätta med)
+            
+            //Act
+            var responseNewPlayer = await _client.PostAsJsonAsync("/api/players", player);
+            
+            //Assert
+            Assert.Equal(HttpStatusCode.Conflict, responseNewPlayer.StatusCode);
+
+
         }
     }
 }
