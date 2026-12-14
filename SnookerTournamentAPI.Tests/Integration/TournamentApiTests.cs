@@ -34,5 +34,17 @@ namespace SnookerTournamentAPI.Tests.Integration
             //Assert
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
+
+        [Fact]
+        public async Task RegisterPlayer_NonExistingPlayer_ReturnsNotFound()
+        {
+            //Arrange är konstruktorn
+
+            //Act
+            var response = await _client.PostAsJsonAsync("api/tournaments/1/registrations", 999);
+
+            //Assert
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
     }
 }
