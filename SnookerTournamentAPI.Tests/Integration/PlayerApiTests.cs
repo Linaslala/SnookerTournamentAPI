@@ -40,7 +40,7 @@ namespace SnookerTournamentAPI.Tests.Integration
             //Act
             var response = await _client.PostAsJsonAsync("/api/players", player);
             var createdPlayer = await response.Content.ReadFromJsonAsync<Player?>();
-            Assert.NotNull(createdPlayer); //Guard Assertion (kontrollerar att det inns något att fortsätta med)
+            Assert.NotNull(createdPlayer); //Guard Assertion (kontrollerar att det finns något att fortsätta med)
             var savedPlayer = await _client.GetFromJsonAsync<Player?>($"/api/players/{createdPlayer.Id}");
 
             //Assert
@@ -48,6 +48,19 @@ namespace SnookerTournamentAPI.Tests.Integration
             Assert.NotNull(savedPlayer);
             Assert.Equal(player.FirstName, savedPlayer.FirstName);
             Assert.Equal(player.Email, savedPlayer.Email);
+        }
+
+        [Fact]
+        public async Task GetPlayer_NonExistingPlayerId_ReturnsNotFound()
+        {
+            //Arrange
+            //Konstruktorn är arrange
+
+            //Act
+            var response = await _client.GetAsync("api/players/999");
+
+            //Assert
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
     }
 }
