@@ -4,7 +4,8 @@ using System.Net.Http.Json;
 
 namespace SnookerTournamentAPI.Tests.Integration
 {
-    public class PlayerApiTests : IClassFixture<TestWebApplicationFactory>
+    [Collection("Integration")]
+    public class PlayerApiTests 
     {
         private readonly HttpClient _client;
 
