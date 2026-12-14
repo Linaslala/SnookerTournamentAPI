@@ -31,7 +31,7 @@ namespace SnookerTournamentAPI.Services
             // Hantera även misslyckad registrering på lämpligt sätt.
             var emailExists = await _repository.EmailExistsAsync(player.Email);
 
-            if (emailExists != false)
+            if (emailExists)
             {
                 return null;
             }
