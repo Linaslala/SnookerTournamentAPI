@@ -96,7 +96,7 @@ namespace SnookerTournamentAPI.Tests.Unit
         }
 
         [Fact]
-        public async Task CreateAsync_EmailAlreadyExists_ReturnsConflict()
+        public async Task CreateAsync_EmailAlreadyExists_ReturnsNull()
         {
             //Arrange
             var existingPlayer = new Player { FirstName = "Snurre", LastName = "Sprätt", Email = "snurre@example.com" };
@@ -142,7 +142,7 @@ namespace SnookerTournamentAPI.Tests.Unit
 
         //Epost med mellanslag
         [Fact]
-        public async Task CreateAsync_EmailWithSpace_ReturnsConflict()
+        public async Task CreateAsync_EmailWithSpace_ReturnsNull()
         {
             //Arrange
             var existingPlayer = new Player { FirstName = "Timmy", LastName = "Thåström", Email = " trim@example.com " };
@@ -164,7 +164,7 @@ namespace SnookerTournamentAPI.Tests.Unit
 
         //Skapa Email med mellanslag - städa - spara utan mellanslag
         [Fact]
-        public async Task CreateAsync_TrimEmailWithSpace_ReturnsTimmedEmail()
+        public async Task CreateAsync_TrimEmailWithSpace_ReturnsTrimmedEmail()
         {
             //Arrange
             var existingPlayer = new Player { FirstName = "Trimmy", LastName = "Trimson", Email = " trimming@example.com " };
