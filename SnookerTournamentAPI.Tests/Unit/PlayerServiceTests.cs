@@ -115,5 +115,29 @@ namespace SnookerTournamentAPI.Tests.Unit
             //Assert
             Assert.Null(result);
         }
+
+        [Fact]
+        public async Task CreateAsync_SaveNewEmail_ReturnsPlayer()
+        {
+            //Arrange
+            var player = new Player { FirstName = "Humlan", LastName = "Humbug", Email = "humbug@example.com" };
+
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            playerRepositoryMock
+            .Setup(p => p.EmailExistsAsync("humbug@example.com"))
+            .ReturnsAsync(false);
+
+            var service = new PlayerService(playerRepositoryMock.Object);
+
+            //Act
+            var result = await service.CreateAsync(player);
+
+            //Assert
+            Assert.Equal(player, result);
+
+            playerRepositoryMock.Verify(n => n.AddAsync(player),
+               Times.Once);
+        }
     }
 }
