@@ -1,4 +1,6 @@
-﻿using System.Net;
+﻿using SnookerTournamentAPI.Models;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace SnookerTournamentAPI.Tests.Integration
 {
@@ -22,6 +24,30 @@ namespace SnookerTournamentAPI.Tests.Integration
 
             //Assert
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task CreatePlayer_NewPlayer_ReturnsCreatedAndSaved()
+        {
+            //Arrange
+            var player = new Player
+            {
+                FirstName = "Greta",
+                LastName = "Gris",
+                Email = "gris@example.com"
+            };
+
+            //Act
+            var response = await _client.PostAsJsonAsync("/api/players", player);
+            var createdPlayer = await response.Content.ReadFromJsonAsync<Player?>();
+            Assert.NotNull(createdPlayer); //Guard Assertion (kontrollerar att det inns något att fortsätta med)
+            var savedPlayer = await _client.GetFromJsonAsync<Player?>($"/api/players/{createdPlayer.Id}");
+
+            //Assert
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            Assert.NotNull(savedPlayer);
+            Assert.Equal(player.FirstName, savedPlayer.FirstName);
+            Assert.Equal(player.Email, savedPlayer.Email);
         }
     }
 }
