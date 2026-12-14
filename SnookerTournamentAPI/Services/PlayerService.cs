@@ -29,6 +29,8 @@ namespace SnookerTournamentAPI.Services
             // TODO KRAV-01:
             // Förhindra registrering av samma e-postadress.
             // Hantera även misslyckad registrering på lämpligt sätt.
+            player.Email = player.Email.Trim();
+        
             var emailExists = await _repository.EmailExistsAsync(player.Email);
 
             if (emailExists)
@@ -41,5 +43,4 @@ namespace SnookerTournamentAPI.Services
             return player;
         }
     }
-    
 }
