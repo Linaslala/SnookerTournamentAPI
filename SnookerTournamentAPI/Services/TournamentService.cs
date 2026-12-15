@@ -9,6 +9,7 @@ namespace SnookerTournamentAPI.Services
     {
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
+        const int MaxTournamentPlayers = 16;
 
         public TournamentService(ITournamentRepository tournamentRepository,
         IPlayerRepository playerRepository)
@@ -42,16 +43,18 @@ namespace SnookerTournamentAPI.Services
             if (player is null)
                 return RegistrationResult.PlayerNotFound;
 
-            // Förhindra dubbelanmälan.
             var playerIsRegistered =
                 await _tournamentRepository.IsPlayerRegisteredAsync(tournamentId, playerId);
 
             if (playerIsRegistered)
                 return RegistrationResult.AlreadyRegistered;
 
-            // TODO KRAV-05:
-            // Maximalt 16 deltagare.
+            var numberOfPlayers =
+                await _tournamentRepository.GetRegistrationCountAsync(tournamentId);
 
+            if (numberOfPlayers >= MaxTournamentPlayers)
+                return RegistrationResult.TournamentFull;
+            
             var registration = new TournamentRegistration
             {
                 TournamentId = tournamentId,
