@@ -267,5 +267,46 @@ namespace SnookerTournamentAPI.Tests.Unit
             It.IsAny<List<Models.Match>>()),
             Times.Never);
         }
+
+        [Theory]
+        [InlineData(9)]
+        [InlineData(11)]
+        [InlineData(13)]
+        [InlineData(15)]
+        public async Task DrawMatchesAsync_UnevenNumberOfPlayers_ReturnsNotAnEvenNumberOfPlayers(int unevenNumbers)
+        {
+            //Arrange
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+
+            var tournament = new Tournament { Id = 1 };
+
+            var players = new List<Player>();
+            for (int p = 0; p < unevenNumbers; p++)
+            {
+                players.Add(new Player());
+            }
+
+            tournamentRepositoryMock
+            .Setup(p => p.GetByIdAsync(1))
+            .ReturnsAsync(tournament);
+
+            tournamentRepositoryMock
+            .Setup(p => p.GetPlayersAsync(1))
+            .ReturnsAsync(players);
+
+            //Act
+            var result = await service.DrawMatchesAsync(1);
+
+            //Assert
+            Assert.Equal(DrawResult.NotAnEvenNumberOfPlayers, result.Status);
+
+            //Verify
+            tournamentRepositoryMock.Verify(r => r.AddMatchesAsync(
+            It.IsAny<List<Models.Match>>()),
+            Times.Never);
+        }
     }
 }

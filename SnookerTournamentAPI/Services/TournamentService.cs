@@ -80,6 +80,9 @@ namespace SnookerTournamentAPI.Services
             if (players.Count < MinimumPlayersForDraw)
                 return new DrawnMatches { Status = DrawResult.NotEnoughPlayersForDraw };
 
+            if (players.Count % 2 == 1)
+                return new DrawnMatches { Status = DrawResult.NotAnEvenNumberOfPlayers };
+
             var matches = CreateDraw(tournamentId, players);
 
             await _tournamentRepository.AddMatchesAsync(matches);
