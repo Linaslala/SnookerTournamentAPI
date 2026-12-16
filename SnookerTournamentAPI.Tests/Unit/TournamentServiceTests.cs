@@ -201,5 +201,43 @@ namespace SnookerTournamentAPI.Tests.Unit
                 It.IsAny<TournamentRegistration>()),
                 Times.Never);
         }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(15)]
+        public async Task RegisterPlayer_TournamentNotFull_ReturnsSuccess(int numberOfPlayers)
+        {
+            //Arrange
+            var tournament = new Tournament { Id = 1, Name = "Koppen" };
+            var player = new Player { Id = 1, FirstName = "Humle", LastName = "Dumle", Email = "humle@example.com" };
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            tournamentRepositoryMock
+            .Setup(p => p.GetByIdAsync(1))
+            .ReturnsAsync(tournament);
+
+            playerRepositoryMock
+            .Setup(p => p.GetByIdAsync(1))
+            .ReturnsAsync(player);
+
+            tournamentRepositoryMock
+            .Setup(p => p.GetRegistrationCountAsync(1))
+            .ReturnsAsync(numberOfPlayers);
+
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+
+            //Act
+            var result = await service.RegisterPlayerAsync(1, 1);
+
+            //Assert
+            Assert.Equal(RegistrationResult.Success, result);
+
+            //Verify
+            tournamentRepositoryMock.Verify(r => r.AddRegistrationAsync(
+                It.IsAny<TournamentRegistration>()),
+                Times.Once);
+
+        }
     }
 }
