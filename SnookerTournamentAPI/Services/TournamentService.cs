@@ -116,7 +116,8 @@ namespace SnookerTournamentAPI.Services
                 matches.Add(new Match
                 {
                     Player1Id = players[m].Id,
-                    Player2Id = players[m + 1].Id
+                    Player2Id = players[m + 1].Id,
+                    TournamentId = tournamentId
                 });
             }
 
