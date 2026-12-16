@@ -10,6 +10,7 @@ namespace SnookerTournamentAPI.Services
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
         const int MaxTournamentPlayers = 16;
+        const int MinimumPlayersForDraw = 8;
 
         public TournamentService(ITournamentRepository tournamentRepository,
         IPlayerRepository playerRepository)
@@ -76,15 +77,16 @@ namespace SnookerTournamentAPI.Services
             var players = await _tournamentRepository
                 .GetPlayersAsync(tournamentId);
 
-            // Skapa lottningen
-            // Vad händer om någon försöker lotta sju spelare?
+            if (players.Count < MinimumPlayersForDraw)
+                return new DrawnMatches { Status = DrawResult.NotEnoughPlayersForDraw };
+
             var matches = CreateDraw(tournamentId, players);
 
             await _tournamentRepository.AddMatchesAsync(matches);
 
             var drawnMatches = new DrawnMatches
             {
-                Result = DrawResult.Success,
+                Status = DrawResult.Success,
                 Matches = matches
             };
 

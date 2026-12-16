@@ -2,11 +2,6 @@
 using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 using SnookerTournamentAPI.Services;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SnookerTournamentAPI.Tests.Unit
 {
@@ -16,11 +11,13 @@ namespace SnookerTournamentAPI.Tests.Unit
         public async Task RegisterPlayerAsync_MockNewPlayer_ReturnsSuccess()
         {
             //Arrange
-            var tournament = new Tournament { Id = 1, Name = "World Cup" };
-            var player = new Player { Id = 1, FirstName = "Janne", LastName = "Json", Email = "janne@example.com" };
-
             var tournamentRepositoryMock = new Mock<ITournamentRepository>();
             var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+
+            var tournament = new Tournament { Id = 1, Name = "World Cup" };
+            var player = new Player { Id = 1, FirstName = "Janne", LastName = "Json", Email = "janne@example.com" };
 
             tournamentRepositoryMock
             .Setup(p => p.GetByIdAsync(1))
@@ -29,8 +26,6 @@ namespace SnookerTournamentAPI.Tests.Unit
             playerRepositoryMock
             .Setup(p => p.GetByIdAsync(1))
             .ReturnsAsync(player);
-
-            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
 
             //Act
             var result = await service.RegisterPlayerAsync(1, 1);
@@ -43,11 +38,13 @@ namespace SnookerTournamentAPI.Tests.Unit
         public async Task RegisterPlayerAsync_NonExistingPlayer_ReturnsPlayerNotFound()
         {
             //Arrange
-            var tournament = new Tournament { Id = 1, Name = "World Cup" };
-            Player? nonExistingPlayer = null;
-
             var tournamentRepositoryMock = new Mock<ITournamentRepository>();
             var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+            
+            var tournament = new Tournament { Id = 1, Name = "World Cup" };
+            Player? nonExistingPlayer = null;
 
             tournamentRepositoryMock
             .Setup(p => p.GetByIdAsync(1))
@@ -56,8 +53,6 @@ namespace SnookerTournamentAPI.Tests.Unit
             playerRepositoryMock
             .Setup(p => p.GetByIdAsync(1))
             .ReturnsAsync(nonExistingPlayer);
-
-            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
 
             //Act
             var result = await service.RegisterPlayerAsync(1, 1);
@@ -74,16 +69,16 @@ namespace SnookerTournamentAPI.Tests.Unit
         public async Task RegisterPlayerAsync_NonExistingTournament_ReturnsTournamentNotFound()
         {
             //Arrange
-            Tournament? nonExistingTournament = null;
-
             var tournamentRepositoryMock = new Mock<ITournamentRepository>();
             var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+            
+            Tournament? nonExistingTournament = null;
 
             tournamentRepositoryMock
             .Setup(p => p.GetByIdAsync(1))
             .ReturnsAsync(nonExistingTournament);
-
-            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
 
             //Act
             var result = await service.RegisterPlayerAsync(1, 1);
@@ -99,29 +94,26 @@ namespace SnookerTournamentAPI.Tests.Unit
                 Times.Never);
         }
 
-
         [Fact]
         public async Task GetPlayersAsync_MockTwoPlayers_ReturnsList()
         {
             //Arrange
-            //1. Variabler för att ställa in Mocken
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+
+            // Variabler för att ställa in Mocken
             var playerOne = new Player { FirstName = "Janne", LastName = "Json", Email = "janne@example.com" };
             var playerTwo = new Player { FirstName = "Hasse", LastName = "Hson", Email = "hasse@example.com" };
 
             //Listan är mockens svar och mitt facit.
             var playerList = new List<Player> { playerOne, playerTwo };
 
-            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
-            var playerRepositoryMock = new Mock<IPlayerRepository>();
-
             //När någon anropar GetPlayersAsync() på repositoryt svarar den servicen med listan.
             tournamentRepositoryMock
                 .Setup(t => t.GetPlayersAsync(1))
                 .ReturnsAsync(playerList);
-
-            //3. Servicen (den riktiga) får mocken.
-            //Servicen anropas och frågar mocken.
-            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
 
             //Act
             var result = await service.GetPlayersAsync(1);
@@ -134,11 +126,13 @@ namespace SnookerTournamentAPI.Tests.Unit
         public async Task RegisterPlayerAsync_AlreadyRegisteredPlayer_ReturnsAlreadyRegistered()
         {
             //Arrange
-            var tournament = new Tournament { Id = 1, Name = "Veinge Cup" };
-            var player = new Player { Id = 1, FirstName = "Pippi", LastName = "Långstrump", Email = "pippi@example.com" };
-
             var tournamentRepositoryMock = new Mock<ITournamentRepository>();
             var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+
+            var tournament = new Tournament { Id = 1, Name = "Veinge Cup" };
+            var player = new Player { Id = 1, FirstName = "Pippi", LastName = "Långstrump", Email = "pippi@example.com" };
 
             tournamentRepositoryMock
             .Setup(p => p.GetByIdAsync(1))
@@ -151,8 +145,6 @@ namespace SnookerTournamentAPI.Tests.Unit
             tournamentRepositoryMock
             .Setup(p => p.IsPlayerRegisteredAsync(1, 1))
             .ReturnsAsync(true);
-
-            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
 
             //Act
             var result = await service.RegisterPlayerAsync(1, 1);
@@ -169,12 +161,14 @@ namespace SnookerTournamentAPI.Tests.Unit
         [Fact]
         public async Task RegisterPlayer_TournamentIsFull_ReturnsTournamentFull()
         {
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+
             var tournament = new Tournament { Id = 1, Name = "Hallandsmästerskapen" };
             var player = new Player { Id = 1, FirstName = "Trallalero", LastName = "Trallala", Email = "lalala@example.com" };
             var registrationCount = 16;
-
-            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
-            var playerRepositoryMock = new Mock<IPlayerRepository>();
 
             tournamentRepositoryMock
             .Setup(p => p.GetByIdAsync(1))
@@ -187,8 +181,6 @@ namespace SnookerTournamentAPI.Tests.Unit
             tournamentRepositoryMock
             .Setup(p => p.GetRegistrationCountAsync(1))
             .ReturnsAsync(registrationCount);
-
-            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
 
             //Act
             var result = await service.RegisterPlayerAsync(1, 1);
@@ -208,10 +200,13 @@ namespace SnookerTournamentAPI.Tests.Unit
         public async Task RegisterPlayer_TournamentNotFull_ReturnsSuccess(int numberOfPlayers)
         {
             //Arrange
-            var tournament = new Tournament { Id = 1, Name = "Koppen" };
-            var player = new Player { Id = 1, FirstName = "Humle", LastName = "Dumle", Email = "humle@example.com" };
             var tournamentRepositoryMock = new Mock<ITournamentRepository>();
             var playerRepositoryMock = new Mock<IPlayerRepository>();
+            
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+           
+            var tournament = new Tournament { Id = 1, Name = "Koppen" };
+            var player = new Player { Id = 1, FirstName = "Humle", LastName = "Dumle", Email = "humle@example.com" };
 
             tournamentRepositoryMock
             .Setup(p => p.GetByIdAsync(1))
@@ -225,8 +220,6 @@ namespace SnookerTournamentAPI.Tests.Unit
             .Setup(p => p.GetRegistrationCountAsync(1))
             .ReturnsAsync(numberOfPlayers);
 
-            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
-
             //Act
             var result = await service.RegisterPlayerAsync(1, 1);
 
@@ -237,7 +230,42 @@ namespace SnookerTournamentAPI.Tests.Unit
             tournamentRepositoryMock.Verify(r => r.AddRegistrationAsync(
                 It.IsAny<TournamentRegistration>()),
                 Times.Once);
+        }
+        [Fact]
+        public async Task DrawMatchesAsync_SevenRegisteredPlayers_ReturnsNotEnoughPlayersForDraw()
+        {
+            //Arrange
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
 
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+
+            var tournament = new Tournament { Id = 1 };
+
+            var players = new List<Player>();
+            for (int p = 0; p < 7; p++)
+            {
+                players.Add(new Player());
+            }
+
+            tournamentRepositoryMock
+            .Setup(p => p.GetByIdAsync(1))
+            .ReturnsAsync(tournament);
+
+            tournamentRepositoryMock
+            .Setup(p => p.GetPlayersAsync(1))
+            .ReturnsAsync(players);
+
+            //Act
+            var result = await service.DrawMatchesAsync(1);
+
+            //Assert
+            Assert.Equal(DrawResult.NotEnoughPlayersForDraw, result.Status);
+
+            //Verify
+            tournamentRepositoryMock.Verify(r => r.AddMatchesAsync(
+            It.IsAny<List<Models.Match>>()),
+            Times.Never);
         }
     }
 }
