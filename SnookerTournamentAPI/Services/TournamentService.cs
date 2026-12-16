@@ -104,11 +104,6 @@ namespace SnookerTournamentAPI.Services
 
         private List<Match> CreateDraw(int tournamentId, List<Player> players)
         {
-            // TODO KRAV-07:
-            // Kontrollera minst 8 deltagare och jämnt antal.
-            // Slumpa och para ihop spelarna.
-            // Varje spelare får förekomma en gång.
-            // Hantera även försök till otillåten lottning.
             var matches = new List<Match>();
 
             var mixedPlayers = players.OrderBy(d => Random.Shared.Next()).ToList();
