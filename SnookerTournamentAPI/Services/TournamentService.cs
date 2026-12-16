@@ -109,8 +109,10 @@ namespace SnookerTournamentAPI.Services
             // Slumpa och para ihop spelarna.
             // Varje spelare får förekomma en gång.
             // Hantera även försök till otillåten lottning.
+            var matches = new List<Match>();
 
-            throw new NotImplementedException();
+            return matches;
+            
         }
     }
 }
