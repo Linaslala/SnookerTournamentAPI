@@ -54,7 +54,7 @@ namespace SnookerTournamentAPI.Services
 
             if (numberOfPlayers >= MaxTournamentPlayers)
                 return RegistrationResult.TournamentFull;
-            
+
             var registration = new TournamentRegistration
             {
                 TournamentId = tournamentId,
@@ -71,7 +71,7 @@ namespace SnookerTournamentAPI.Services
             return await _tournamentRepository.GetPlayersAsync(tournamentId);
         }
 
-        public async Task<List<Match>> DrawMatchesAsync(int tournamentId)
+        public async Task<DrawnMatches> DrawMatchesAsync(int tournamentId)
         {
             var players = await _tournamentRepository
                 .GetPlayersAsync(tournamentId);
@@ -82,7 +82,13 @@ namespace SnookerTournamentAPI.Services
 
             await _tournamentRepository.AddMatchesAsync(matches);
 
-            return matches;
+            var drawnMatches = new DrawnMatches
+            {
+                Result = DrawResult.Success,
+                Matches = matches
+            };
+
+            return drawnMatches;
         }
 
         private List<Match> CreateDraw(int tournamentId, List<Player> players)

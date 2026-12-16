@@ -8,7 +8,7 @@ namespace SnookerTournamentAPI.Services
 
         Task<List<Player>> GetPlayersAsync(int tournamentId);
 
-        Task<List<Match>> DrawMatchesAsync(int tournamentId);
+        Task<DrawnMatches> DrawMatchesAsync(int tournamentId);
         Task<List<Tournament>> GetAllAsync();
         Task<Tournament?> GetByIdAsync(int id);
     }

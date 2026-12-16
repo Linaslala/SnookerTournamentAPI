@@ -78,11 +78,11 @@ namespace SnookerTournamentAPI.Controllers
         [HttpPost("{id}/draw")]
         public async Task<IActionResult> DrawMatches(int id)
         {
-            var matches =
+            var drawnMatches =
                 await _tournamentService.DrawMatchesAsync(id);
 
             // här har vi ett serverfel tills DrawMatchesAsync implementerats.
-            return Ok(matches);
+            return Ok(drawnMatches.Matches);
         }
     }
 }
