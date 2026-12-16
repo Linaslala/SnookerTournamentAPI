@@ -111,8 +111,12 @@ namespace SnookerTournamentAPI.Services
             // Hantera även försök till otillåten lottning.
             var matches = new List<Match>();
 
+            for (int m = 0; m < players.Count; m += 2)
+            {
+                matches.Add(new Match());
+            }
+
             return matches;
-            
         }
     }
 }
