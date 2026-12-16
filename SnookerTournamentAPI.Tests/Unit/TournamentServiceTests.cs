@@ -231,6 +231,7 @@ namespace SnookerTournamentAPI.Tests.Unit
                 It.IsAny<TournamentRegistration>()),
                 Times.Once);
         }
+
         [Fact]
         public async Task DrawMatchesAsync_SevenRegisteredPlayers_ReturnsNotEnoughPlayersForDraw()
         {
@@ -302,6 +303,33 @@ namespace SnookerTournamentAPI.Tests.Unit
 
             //Assert
             Assert.Equal(DrawResult.NotAnEvenNumberOfPlayers, result.Status);
+
+            //Verify
+            tournamentRepositoryMock.Verify(r => r.AddMatchesAsync(
+            It.IsAny<List<Models.Match>>()),
+            Times.Never);
+        }
+
+        [Fact]
+        public async Task DrawMatchesAsync_NonExistingTournament_ReturnsTournamentNotFound()
+        {
+            //Arrange
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+
+            var service = new TournamentService(tournamentRepositoryMock.Object, playerRepositoryMock.Object);
+
+            Tournament? nonExistingTournament = null;
+
+            tournamentRepositoryMock
+            .Setup(p => p.GetByIdAsync(999))
+            .ReturnsAsync(nonExistingTournament);
+
+            //Act
+            var result = await service.DrawMatchesAsync(999);
+
+            //Assert
+            Assert.Equal(DrawResult.TournamentNotFound, result.Status);
 
             //Verify
             tournamentRepositoryMock.Verify(r => r.AddMatchesAsync(

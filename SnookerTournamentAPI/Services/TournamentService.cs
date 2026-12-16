@@ -74,6 +74,12 @@ namespace SnookerTournamentAPI.Services
 
         public async Task<DrawnMatches> DrawMatchesAsync(int tournamentId)
         {
+            var tournament = await _tournamentRepository
+            .GetByIdAsync(tournamentId);
+
+            if (tournament == null)
+                return new DrawnMatches { Status = DrawResult.TournamentNotFound };
+
             var players = await _tournamentRepository
                 .GetPlayersAsync(tournamentId);
 
