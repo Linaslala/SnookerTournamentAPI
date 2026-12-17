@@ -138,5 +138,29 @@ namespace SnookerTournamentAPI.Tests.Integration
             //Assert
             Assert.Equal(HttpStatusCode.Conflict, result.StatusCode);
         }
+
+        [Fact]
+        public async Task DrawMatches_ToFewPlayers_ReturnConflict()
+        {
+            //Arrange
+            using var scope = _testWebApplicationFactory.Services.CreateScope();
+
+            var context = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+
+            var tournament = new Tournament
+            {
+                Name = "Inte så populär turnering turnering"
+            };
+
+            context.Tournaments.Add(tournament);
+            await context.SaveChangesAsync();
+
+            //Act
+            var result = await _client.PostAsync($"api/tournaments/{tournament.Id}/draw", null);
+
+            //Assert
+            Assert.Equal(HttpStatusCode.Conflict, result.StatusCode);
+        }
     }
 }
