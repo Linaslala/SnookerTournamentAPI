@@ -24,6 +24,19 @@ namespace SnookerTournamentAPI.Tests.Integration
         public async Task RegisterPlayer_NewPlayer_ReturnsOk()
         {
             //Arrange
+            using var scope = _testWebApplicationFactory.Services.CreateScope();
+
+            var context = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+
+            var tournament = new Tournament
+            {
+                Name = "Turnerings-EM"
+            };
+
+            context.Tournaments.Add(tournament);
+            await context.SaveChangesAsync();
+
             var player = new Player
             {
                 FirstName = "Grodan",
@@ -35,7 +48,7 @@ namespace SnookerTournamentAPI.Tests.Integration
             Assert.NotNull(createdPlayer);
 
             //Act
-            var response = await _client.PostAsJsonAsync("api/tournaments/1/registrations", createdPlayer.Id);
+            var response = await _client.PostAsJsonAsync($"api/tournaments/{tournament.Id}/registrations", createdPlayer.Id);
 
             //Assert
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -44,10 +57,22 @@ namespace SnookerTournamentAPI.Tests.Integration
         [Fact]
         public async Task RegisterPlayer_NonExistingPlayer_ReturnsNotFound()
         {
-            //Arrange är konstruktorn
+            //Arrange
+            using var scope = _testWebApplicationFactory.Services.CreateScope();
+
+            var context = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+
+            var tournament = new Tournament
+            {
+                Name = "Världens sämsta"
+            };
+
+            context.Tournaments.Add(tournament);
+            await context.SaveChangesAsync();
 
             //Act
-            var response = await _client.PostAsJsonAsync("api/tournaments/1/registrations", 999);
+            var response = await _client.PostAsJsonAsync($"api/tournaments/{tournament.Id}/registrations", 999);
 
             //Assert
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -57,6 +82,19 @@ namespace SnookerTournamentAPI.Tests.Integration
         public async Task GetPlayers_RegisteredPlayer_ReturnsListWithPlayer()
         {
             //Arrange
+            using var scope = _testWebApplicationFactory.Services.CreateScope();
+
+            var context = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+
+            var tournament = new Tournament
+            {
+                Name = "Nu-kör-vi-Snooker"
+            };
+
+            context.Tournaments.Add(tournament);
+            await context.SaveChangesAsync();
+
             var player = new Player
             {
                 FirstName = "Kalle",
@@ -66,10 +104,10 @@ namespace SnookerTournamentAPI.Tests.Integration
             var createResponse = await _client.PostAsJsonAsync("/api/players", player);
             var createdPlayer = await createResponse.Content.ReadFromJsonAsync<Player?>();
             Assert.NotNull(createdPlayer);
-            var registerResponse = await _client.PostAsJsonAsync("api/tournaments/1/registrations", createdPlayer.Id);
+            var registerResponse = await _client.PostAsJsonAsync($"api/tournaments/{tournament.Id}/registrations", createdPlayer.Id);
 
             //Act
-            var participants = await _client.GetFromJsonAsync<List<Player>>("/api/tournaments/1/players");
+            var participants = await _client.GetFromJsonAsync<List<Player>>($"/api/tournaments/{tournament.Id}/players");
 
             //Assert
             Assert.NotNull(participants);
@@ -80,6 +118,19 @@ namespace SnookerTournamentAPI.Tests.Integration
         public async Task RegisterPlayer_DoubleRegistration_ReturnsConflict()
         {
             //Arrange
+            using var scope = _testWebApplicationFactory.Services.CreateScope();
+
+            var context = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+
+            var tournament = new Tournament
+            {
+                Name = "Nationaldagscupen"
+            };
+
+            context.Tournaments.Add(tournament);
+            await context.SaveChangesAsync();
+
             var player = new Player
             {
                 FirstName = "Banan",
@@ -90,10 +141,10 @@ namespace SnookerTournamentAPI.Tests.Integration
             var registeredPlayer = await createPlayer.Content.ReadFromJsonAsync<Player?>();
             Assert.NotNull(registeredPlayer);
 
-            var responseOne = await _client.PostAsJsonAsync("api/tournaments/1/registrations", registeredPlayer.Id);
+            var responseOne = await _client.PostAsJsonAsync($"api/tournaments/{tournament.Id}/registrations", registeredPlayer.Id);
 
             //Act
-            var responseTwo = await _client.PostAsJsonAsync("api/tournaments/1/registrations", registeredPlayer.Id);
+            var responseTwo = await _client.PostAsJsonAsync($"api/tournaments/{tournament.Id}/registrations", registeredPlayer.Id);
 
             //Assert
             Assert.Equal(HttpStatusCode.Conflict, responseTwo.StatusCode);
