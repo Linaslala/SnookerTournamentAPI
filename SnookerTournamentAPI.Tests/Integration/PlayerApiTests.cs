@@ -83,8 +83,32 @@ namespace SnookerTournamentAPI.Tests.Integration
             
             //Assert
             Assert.Equal(HttpStatusCode.Conflict, responseNewPlayer.StatusCode);
+        }
 
+        [Fact]
+        public async Task Create_EmailCharachterControl_ReturnsConflict()
+        {
+            //Arrange
+            var playerOne = new Player
+            {
+                FirstName = "Lille",
+                LastName = "Skutt",
+                Email = "LillESkutT@example.com"
+            };
+            var responseOne = await _client.PostAsJsonAsync("/api/players", playerOne);
 
+            var playerTwo = new Player
+            {
+                FirstName = "Lille",
+                LastName = "Skutt",
+                Email = "lilleskutt@example.com"
+            };
+            
+            //Act
+            var responseNewPlayer = await _client.PostAsJsonAsync("/api/players", playerTwo);
+
+            //Assert
+            Assert.Equal(HttpStatusCode.Conflict, responseNewPlayer.StatusCode);
         }
     }
 }
