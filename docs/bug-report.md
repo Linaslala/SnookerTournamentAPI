@@ -29,7 +29,5 @@ This can lead the client to believe that the tournament exists and that the empt
 - Address: `http://localhost:5233`
 
 ## Assessment
-- **Severity: Medium.** Nothing crashes and no data is saved incorrectly, 
-- but the API gives a misleading response: a tournament that does not exist appears to exist with no registered players.
-- **Priority: High.** This is a small bug that is easy to fix, 
-- and it has real consequences for a user who believes that a tournament exists when it does not.
+- **Severity: Medium.** Nothing crashes and no data is saved incorrectly, but the API gives a misleading response: a tournament that does not exist appears to exist with no registered players.
+- **Priority: High.** This is a small bug that is easy to fix, and it has real consequences for a user who believes that a tournament exists when it does not.
