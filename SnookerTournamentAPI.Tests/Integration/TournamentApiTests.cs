@@ -198,5 +198,26 @@ namespace SnookerTournamentAPI.Tests.Integration
             //Assert
             Assert.Equal(HttpStatusCode.OK, result.StatusCode);
         }
+
+        [Fact]
+        public async Task RegisterPlayer_TournamentNotExists_ReturnsNotFound()
+        {
+            //Arrange
+            var player = new Player
+            {
+                FirstName = "Bengan",
+                LastName = "Bengtsson",
+                Email = "bengane@example.com"
+            };
+            var createPlayer = await _client.PostAsJsonAsync("/api/players/", player);
+            var registeredPlayer = await createPlayer.Content.ReadFromJsonAsync<Player?>();
+            Assert.NotNull(registeredPlayer);
+
+            //Act
+            var response = await _client.PostAsJsonAsync("api/tournaments/999/registrations", registeredPlayer.Id);
+
+            //Assert
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
     }
 }
