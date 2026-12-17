@@ -114,6 +114,11 @@ namespace SnookerTournamentAPI.Tests.Unit
 
             //Assert
             Assert.Null(result);
+
+            //Verify
+            playerRepositoryMock.Verify(r => r.AddAsync(
+            It.IsAny<Player>()),
+            Times.Never);
         }
 
         [Fact]
