@@ -22,6 +22,9 @@ This can lead the client to believe that the tournament exists and that the empt
 ## Actual result
 `200 OK`, body: `[]`
 
+## Frequency
+Always.
+
 ## System information
 - Operating system: Microsoft Windows 11 Pro
 - .NET version: .NET 8.0
