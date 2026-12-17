@@ -69,5 +69,28 @@ namespace SnookerTournamentAPI.Tests.Integration
             Assert.NotNull(participants);
             Assert.Contains(participants, p => p.Email == player.Email);
         }
+
+        [Fact]
+        public async Task RegisterPlayer_DoubleRegistration_ReturnsConflict()
+        {
+            //Arrange
+            var player = new Player
+            {
+                FirstName = "Banan",
+                LastName = "Arne",
+                Email = "BanArne@example.com"
+            };
+            var createPlayer = await _client.PostAsJsonAsync("/api/players/", player);
+            var registeredPlayer = await createPlayer.Content.ReadFromJsonAsync<Player?>();
+            Assert.NotNull(registeredPlayer);
+
+            var responseOne = await _client.PostAsJsonAsync("api/tournaments/1/registrations", registeredPlayer.Id);
+
+            //Act
+            var responseTwo = await _client.PostAsJsonAsync("api/tournaments/1/registrations", registeredPlayer.Id);
+
+            //Assert
+            Assert.Equal(HttpStatusCode.Conflict, responseTwo.StatusCode);
+        }
     }
 }
