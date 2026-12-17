@@ -1,17 +1,23 @@
-﻿using SnookerTournamentAPI.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using SnookerTournamentAPI.Data;
+using SnookerTournamentAPI.Models;
 using System.Net;
 using System.Net.Http.Json;
+using System.Numerics;
 
 namespace SnookerTournamentAPI.Tests.Integration
 {
     [Collection("Integration")]
-    public class TournamentApiTests 
+    public class TournamentApiTests
     {
         private readonly HttpClient _client;
+        private readonly TestWebApplicationFactory _testWebApplicationFactory;
 
         public TournamentApiTests(TestWebApplicationFactory factory)
         {
             _client = factory.CreateClient();
+            _testWebApplicationFactory = factory;
         }
 
         [Fact]
@@ -91,6 +97,46 @@ namespace SnookerTournamentAPI.Tests.Integration
 
             //Assert
             Assert.Equal(HttpStatusCode.Conflict, responseTwo.StatusCode);
+        }
+
+        [Fact]
+        public async Task RegisterPlayer_TournamentFull_ReturnsConflict()
+        {
+            //Arrange
+            using var scope = _testWebApplicationFactory.Services.CreateScope();
+
+            var context = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+
+            var tournament = new Tournament
+            {
+                Name = "Turneringen"
+            };
+
+            context.Tournaments.Add(tournament);
+            await context.SaveChangesAsync();
+
+            for (int p = 1; p <= 16; p++)
+            {
+            var player = new Player { FirstName = "Hoppsan", LastName = "Sa", Email = $"hoppsa{p}@example.com" };
+
+                var createPlayer = await _client.PostAsJsonAsync("/api/players/", player);
+                var registeredPlayer = await createPlayer.Content.ReadFromJsonAsync<Player?>();
+                Assert.NotNull(registeredPlayer);
+
+                var response = await _client.PostAsJsonAsync($"api/tournaments/{tournament.Id}/registrations", registeredPlayer.Id);
+            }
+
+            var anotherPlayer = new Player { FirstName = "Hoppsan", LastName = "Sa", Email = $"hoppsa@example.com" };
+            var createAnotherPlayer = await _client.PostAsJsonAsync("/api/players/", anotherPlayer);
+            var anotherPlayerRegistered = await createAnotherPlayer.Content.ReadFromJsonAsync<Player?>();
+            Assert.NotNull(anotherPlayerRegistered);
+
+            //Act
+            var result = await  _client.PostAsJsonAsync($"api/tournaments/{tournament.Id}/registrations", anotherPlayerRegistered.Id);
+
+            //Assert
+            Assert.Equal(HttpStatusCode.Conflict, result.StatusCode);
         }
     }
 }
