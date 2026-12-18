@@ -18,6 +18,7 @@ Both existing and new functionality is tested.
 - Simultaneous registrations
 - The response when listing players for a tournament that does not exist (known bug, reported but not fixed)
 - Whether a tournament can be drawn twice (open question about the requirement)
+- Whether first name, last name and email are mandatory (not stated in the requirements)
 
 ## 2. Test objects
 
@@ -35,6 +36,8 @@ The tests are fast, need no database and are easy to debug with breakpoints.
 **Integration tests:** HttpClient sends a request to the API, which is started with WebApplicationFactory. 
 The request goes through the controller, service and repository to a test database. Only the database is replaced. 
 These tests can find problems between the layers that unit tests cannot see.
+
+**Manual tests:** four test cases without an automated API test were tested manually in Swagger. They are recorded in `docs/acceptance-assessment.md`.
 
 ## 4. Test environment
 
@@ -78,6 +81,8 @@ For example, the two handle upper and lower case differently.
 | KRAV-07 | Eight players (API) | DrawMatches_EightPlayers_ReturnsOk | 200 OK |
 | KRAV-07 | Too few players (API) | DrawMatches_ToFewPlayers_ReturnConflict | 409 Conflict |
 
+This table lists the main automated tests per requirement. The full test cases, with preconditions and steps, and all test names are in `docs/acceptance-assessment.md`.
+
 ## 6. Test data
 
 The unit tests use made-up data from mocked repositories. The integration tests create their own data in a separate test database, 
@@ -96,6 +101,6 @@ The tests follow the FIRST principles.
 ## 8. Acceptance criteria
 
 The system is approved when:
-- all requirements KRAV-01 to KRAV-07 are assessed as passed
+- all requirements KRAV-01 to KRAV-07 are assessed as accepted
 - all unit tests and integration tests pass
 - no known blocking bugs remain
