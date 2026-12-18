@@ -2,9 +2,16 @@
 
 ## 1. Purpose and scope
 
-**Purpose:** To verify that the system meets the requirements, that errors do not crash the application, and that valid input gives the expected result.
+**Purpose:** To verify that the system meets the requirements, that errors do not crash the application, 
+and that valid input gives the expected result.
 
-**Scope:** The Snooker Tournament API and requirements KRAV-01 to KRAV-07: registering and viewing players, registering players for a tournament, preventing double registration, a maximum of 16 players, listing participants and drawing matches. Both existing and new functionality is tested.
+**Scope:** The Snooker Tournament API and requirements KRAV-01 to KRAV-07: 
+registering and viewing players, 
+registering players for a tournament, 
+preventing double registration, 
+a maximum of 16 players, 
+listing participants and drawing matches. 
+Both existing and new functionality is tested.
 
 **Out of scope:**
 - Frontend
@@ -22,9 +29,12 @@
 
 ## 3. Test levels
 
-**Unit tests:** Test the logic in the services. The repositories are mocked with Moq and return made-up test data. The tests are fast, need no database and are easy to debug with breakpoints.
+**Unit tests:** Test the logic in the services. The repositories are mocked with Moq and return made-up test data. 
+The tests are fast, need no database and are easy to debug with breakpoints.
 
-**Integration tests:** HttpClient sends a request to the API, which is started with WebApplicationFactory. The request goes through the controller, service and repository to a test database. Only the database is replaced. These tests can find problems between the layers that unit tests cannot see.
+**Integration tests:** HttpClient sends a request to the API, which is started with WebApplicationFactory. 
+The request goes through the controller, service and repository to a test database. Only the database is replaced. 
+These tests can find problems between the layers that unit tests cannot see.
 
 ## 4. Test environment
 
@@ -37,7 +47,8 @@
 - Integration testing: WebApplicationFactory (Microsoft.AspNetCore.Mvc.Testing 8.0.34)
 - Test database: SnookerMatchDb_Test, separate from SnookerMatchDb
 
-SQL Server was chosen instead of SQLite so that the test database behaves like the real one. For example, the two handle upper and lower case differently.
+SQL Server was chosen instead of SQLite so that the test database behaves like the real one. 
+For example, the two handle upper and lower case differently.
 
 ## 5. Test cases
 
@@ -69,7 +80,9 @@ SQL Server was chosen instead of SQLite so that the test database behaves like t
 
 ## 6. Test data
 
-The unit tests use made-up data from mocked repositories. The integration tests create their own data in a separate test database, which is deleted after the test run. They belong to the same test collection so that they do not interfere with each other. The tests follow the FIRST principles.
+The unit tests use made-up data from mocked repositories. The integration tests create their own data in a separate test database, 
+which is deleted after the test run. They belong to the same test collection so that they do not interfere with each other. 
+The tests follow the FIRST principles.
 
 ## 7. Risks
 
