@@ -99,7 +99,7 @@ namespace SnookerTournamentAPI.Tests.Unit
         public async Task CreateAsync_EmailAlreadyExists_ReturnsNull()
         {
             //Arrange
-            var existingPlayer = new Player { FirstName = "Snurre", LastName = "Sprätt", Email = "snurre@example.com" };
+            var newPlayer = new Player { FirstName = "Snurre", LastName = "Sprätt", Email = "snurre@example.com" };
 
             var playerRepositoryMock = new Mock<IPlayerRepository>();
 
@@ -110,7 +110,7 @@ namespace SnookerTournamentAPI.Tests.Unit
             var service = new PlayerService(playerRepositoryMock.Object);
 
             //Act
-            var result = await service.CreateAsync(existingPlayer);
+            var result = await service.CreateAsync(newPlayer);
 
             //Assert
             Assert.Null(result);
